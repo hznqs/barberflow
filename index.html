@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BarberFlow - CRM para Barbearias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0b;
+      --bg-secondary: #141416;
+      --bg-card: #1a1a1e;
+      --bg-elevated: #222226;
+      --border: #2a2a2e;
+      --border-light: #3a3a3e;
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #d4a539;
+      --accent-hover: #e6b84d;
+      --accent-muted: rgba(212, 165, 57, 0.15);
+      --success: #22c55e;
+      --success-muted: rgba(34, 197, 94, 0.15);
+      --warning: #f59e0b;
+      --warning-muted: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-muted: rgba(239, 68, 68, 0.15);
+      --info: #3b82f6;
+      --info-muted: rgba(59, 130, 246, 0.15);
+      --purple: #8b5cf6;
+      --purple-muted: rgba(139, 92, 246, 0.15);
+      --teal: #14b8a6;
+      --teal-muted: rgba(20, 184, 166, 0.15);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    h1, h2, h3, h4, h5, h6 { font-family: 'Space Grotesk', sans-serif; margin: 0; }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+    ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    .bg-pattern {
+      background-image: 
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(212, 165, 57, 0.08), transparent),
+        radial-gradient(circle at 100% 100%, rgba(212, 165, 57, 0.05), transparent 50%);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card:hover {
+      border-color: var(--border-light);
+      transform: translateY(-2px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .stat-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--card-accent, var(--accent));
+      opacity: 0.8;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg-primary);
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 10px;
+      transition: all 0.2s ease;
+      border: none;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(212, 165, 57, 0.3);
+    }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-weight: 500;
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .btn-secondary:hover {
+      background: var(--bg-card);
+      border-color: var(--border-light);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .btn-ghost:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .input-field {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: var(--text-primary);
+      width: 100%;
+      transition: all 0.2s ease;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-muted);
+    }
+    .input-field::placeholder { color: var(--text-muted); }
+    .input-field:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge-scheduled { background: var(--info-muted); color: #60a5fa; }
+    .badge-completed { background: var(--success-muted); color: #4ade80; }
+    .badge-cancelled { background: var(--danger-muted); color: #f87171; }
+    .badge-pending { background: var(--warning-muted); color: #fbbf24; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+    }
+    .nav-item:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+    .nav-item.active {
+      background: var(--accent-muted);
+      color: var(--accent);
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+
+    .animate-fade-in { animation: fadeIn 0.3s ease forwards; }
+    .animate-slide-up { animation: slideUp 0.4s ease forwards; }
+    .animate-slide-in { animation: slideIn 0.3s ease forwards; }
+
+    .stagger-1 { animation-delay: 0.05s; opacity: 0; }
+    .stagger-2 { animation-delay: 0.1s; opacity: 0; }
+    .stagger-3 { animation-delay: 0.15s; opacity: 0; }
+    .stagger-4 { animation-delay: 0.2s; opacity: 0; }
+    .stagger-5 { animation-delay: 0.25s; opacity: 0; }
+    .stagger-6 { animation-delay: 0.3s; opacity: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+    .modal-content {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: scale(0.9) translateY(20px);
+      transition: all 0.3s ease;
+    }
+    .modal-overlay.active .modal-content { transform: scale(1) translateY(0); }
+
+    .toast-container {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      animation: slideIn 0.3s ease forwards;
+      font-size: 14px;
+    }
+    .toast.success { border-left: 3px solid var(--success); }
+    .toast.error { border-left: 3px solid var(--danger); }
+    .toast.warning { border-left: 3px solid var(--warning); }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        left: -100%;
+        top: 0;
+        bottom: 0;
+        z-index: 50;
+        transition: left 0.3s ease;
+        width: 280px;
+      }
+      .sidebar.open { left: 0; }
+      .sidebar-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 40;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+      }
+      .sidebar-overlay.open { opacity: 1; visibility: visible; }
+      .main-content { margin-left: 0 !important; }
+    }
+
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Kanban Board - Scroll Horizontal */
+    .kanban-board {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .kanban-board::-webkit-scrollbar {
+      height: 8px;
+    }
+
+    .kanban-board::-webkit-scrollbar-track {
+      background: var(--bg-secondary);
+      border-radius: 4px;
+    }
+
+    .kanban-board::-webkit-scrollbar-thumb {
+      background: var(--border-light);
+      border-radius: 4px;
+    }
+
+    .kanban-board::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+
+    .kanban-column {
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 300px;
+      min-width: 280px;
+      max-width: 320px;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kanban-column.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-muted);
+    }
+
+    .kanban-cards-container {
+      flex: 1;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    .kanban-cards-container::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .kanban-cards-container::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .kanban-cards-container::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 2px;
+    }
+
+    @media (min-width: 1024px) {
+      .kanban-board {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        overflow-x: visible;
+      }
+      .kanban-column {
+        min-width: 0;
+        max-width: none;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .kanban-board {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .kanban-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
+      cursor: grab;
+      transition: all 0.2s ease;
+    }
+    .kanban-card:hover {
+      border-color: var(--border-light);
+      transform: translateY(-1px);
+    }
+    .kanban-card.dragging {
+      opacity: 0.5;
+      cursor: grabbing;
+    }
+
+    .time-slot {
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      font-size: 13px;
+    }
+    .time-slot:hover:not(.disabled) {
+      border-color: var(--accent);
+      background: var(--accent-muted);
+    }
+    .time-slot.selected {
+      background: var(--accent);
+      color: var(--bg-primary);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .time-slot.disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+    }
+    .calendar-day {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      position: relative;
+    }
+    .calendar-day:hover:not(.fully-booked) {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+    .calendar-day.today {
+      background: var(--accent-muted);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .calendar-day.selected {
+      background: var(--accent);
+      color: var(--bg-primary);
+      font-weight: 600;
+    }
+    .calendar-day.has-appointments::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+    .calendar-day.other-month {
+      color: var(--text-muted);
+      opacity: 0.5;
+    }
+    .calendar-day.fully-booked {
+      background: var(--danger-muted);
+      color: var(--danger);
+      cursor: not-allowed;
+    }
+    .calendar-day.fully-booked::after {
+      display: none;
+    }
+    .calendar-day.fully-booked::before {
+      content: 'X';
+      position: absolute;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    .service-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Scrollable Lists */
+    .scrollable-list {
+      overflow-y: auto;
+      max-height: 400px;
+      padding-right: 4px;
+    }
+
+    .scrollable-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .scrollable-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .scrollable-list::-webkit-scrollbar-thumb {
+      background: var(--border-light);
+      border-radius: 3px;
+    }
+
+    .scrollable-list::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    /* Services Grid with Scroll */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      max-height: 500px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    /* Clients List Scroll */
+    .clients-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 60vh;
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    /* Follow-up List Scroll */
+    .followup-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 60vh;
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    /* Appointment History Scroll */
+    .appointment-history {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+  </style>
+</head>
+<body class="bg-pattern">
+  <!-- Mobile Header -->
+  <header class="md:hidden fixed top-0 left-0 right-0 z-30" style="background: var(--bg-secondary); border-bottom: 1px solid var(--border);">
+    <div class="flex items-center justify-between px-4 py-3">
+      <button id="menuBtn" class="btn-ghost p-2" aria-label="Abrir menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <h1 class="font-display font-bold text-lg">BarberFlow</h1>
+      <div class="w-10"></div>
+    </div>
+  </header>
+
+  <!-- Sidebar Overlay -->
+  <div id="sidebarOverlay" class="sidebar-overlay md:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="sidebar fixed left-0 top-0 bottom-0 w-72 main-content" style="background: var(--bg-secondary); border-right: 1px solid var(--border); z-index: 50;">
+    <div class="p-5" style="border-bottom: 1px solid var(--border);">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: var(--accent);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--bg-primary)" stroke-width="2.5">
+            <path d="M6 3v12"></path>
+            <circle cx="18" cy="6" r="3"></circle>
+            <circle cx="6" cy="18" r="3"></circle>
+            <path d="M18 9a9 9 0 0 1-9 9"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-xl">BarberFlow</h1>
+          <p class="text-xs" style="color: var(--text-muted);">CRM para Barbearias</p>
+        </div>
+      </div>
+    </div>
+
+    <nav class="flex-1 p-3 space-y-1" role="navigation">
+      <button class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+          <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+          <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+        </svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-page="kanban" onclick="navigateTo('kanban')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="18" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="10" rx="1"></rect>
+        </svg>
+        <span>Kanban</span>
+      </button>
+      <button class="nav-item" data-page="agenda" onclick="navigateTo('agenda')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>Agenda</span>
+      </button>
+      <button class="nav-item" data-page="clients" onclick="navigateTo('clients')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>Clientes</span>
+      </button>
+      <button class="nav-item" data-page="followup" onclick="navigateTo('followup')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+        </svg>
+        <span>Follow-up</span>
+        <span id="followupBadge" class="ml-auto text-xs px-2 py-0.5 rounded-full hidden" style="background: var(--danger); color: white;">0</span>
+      </button>
+      <button class="nav-item" data-page="services" onclick="navigateTo('services')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>Servicos</span>
+      </button>
+    </nav>
+
+    <div class="p-3" style="border-top: 1px solid var(--border);">
+      <div class="flex items-center gap-3 p-3 rounded-xl" style="background: var(--bg-elevated);">
+        <div class="w-9 h-9 rounded-full flex items-center justify-center" style="background: var(--accent-muted);">
+          <span class="font-display font-bold text-sm" style="color: var(--accent);">A</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="font-medium text-sm truncate">Administrador</p>
+          <p class="text-xs" style="color: var(--text-muted);">Plano Premium</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content md:ml-72 min-h-screen pt-16 md:pt-0">
+    <!-- Dashboard Page -->
+    <section id="page-dashboard" class="page p-4 md:p-6 lg:p-8">
+      <header class="mb-6">
+        <h2 class="font-display text-2xl md:text-3xl lg:text-4xl font-bold mb-2 animate-slide-up">Dashboard</h2>
+        <p class="animate-slide-up stagger-1" style="color: var(--text-secondary);">Visao geral do seu negocio</p>
+      </header>
+
+      <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 md:gap-4 mb-6">
+        <div class="stat-card card p-4 animate-slide-up stagger-1" style="--card-accent: var(--info);">
+          <p class="text-xs md:text-sm mb-1" style="color: var(--text-muted);">Total Clientes</p>
+          <p id="statTotal" class="font-display text-xl md:text-2xl font-bold">0</p>
+        </div>
+        <div class="stat-card card p-4 animate-slide-up stagger-2" style="--card-accent: var(--info);">
+          <p class="text-xs md:text-sm mb-1" style="color: var(--text-muted);">Agendados</p>
+          <p id="statScheduled" class="font-display text-xl md:text-2xl font-bold">0</p>
+        </div>
+        <div class="stat-card card p-4 animate-slide-up stagger-3" style="--card-accent: var(--success);">
+          <p class="text-xs md:text-sm mb-1" style="color: var(--text-muted);">Realizados</p>
+          <p id="statCompleted" class="font-display text-xl md:text-2xl font-bold">0</p>
+        </div>
+        <div class="stat-card card p-4 animate-slide-up stagger-4" style="--card-accent: var(--danger);">
+          <p class="text-xs md:text-sm mb-1" style="color: var(--text-muted);">Cancelados</p>
+          <p id="statCancelled" class="font-display text-xl md:text-2xl font-bold">0</p>
+        </div>
+        <div class="stat-card card p-4 animate-slide-up stagger-5" style="--card-accent: var(--warning);">
+          <p class="text-xs md:text-sm mb-1" style="color: var(--text-muted);">Follow-up</p>
+          <p id="statFollowup" class="font-display text-xl md:text-2xl font-bold">0</p>
+        </div>
+        <div class="stat-card card p-4 animate-slide-up stagger-6" style="--card-accent: var(--accent);">
+          <p class="text-xs md:text-sm mb-1" style="color: var(--text-muted);">Faturamento</p>
+          <p id="statRevenue" class="font-display text-xl md:text-2xl font-bold">R$ 0</p>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-4 md:gap-6">
+        <div class="card p-4 md:p-6 animate-slide-up stagger-3">
+          <h3 class="font-display font-semibold text-lg mb-4">Atendimentos Recentes</h3>
+          <div id="recentAppointments" class="scrollable-list space-y-3"></div>
+        </div>
+
+        <div class="card p-4 md:p-6 animate-slide-up stagger-4">
+          <h3 class="font-display font-semibold text-lg mb-4">Clientes Novos</h3>
+          <div id="recentClients" class="scrollable-list space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kanban Page -->
+    <section id="page-kanban" class="page hidden p-4 md:p-6 lg:p-8">
+      <header class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl md:text-3xl lg:text-4xl font-bold mb-2 animate-slide-up">Kanban</h2>
+          <p class="animate-slide-up stagger-1" style="color: var(--text-secondary);">Arraste os cards para mudar o status</p>
+        </div>
+        <button class="btn-primary animate-slide-up stagger-2" onclick="openQuickScheduleModal()">
+          <span class="flex items-center gap-2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            Novo Agendamento
+          </span>
+        </button>
+      </header>
+
+      <div id="kanbanBoard" class="kanban-board animate-slide-up stagger-2"></div>
+    </section>
+
+    <!-- Agenda Page -->
+    <section id="page-agenda" class="page hidden p-4 md:p-6 lg:p-8">
+      <header class="mb-6">
+        <h2 class="font-display text-2xl md:text-3xl lg:text-4xl font-bold mb-2 animate-slide-up">Agenda</h2>
+        <p class="animate-slide-up stagger-1" style="color: var(--text-secondary);">Gerencie seus agendamentos. Dias completamente ocupados ficam indisponiveis.</p>
+      </header>
+
+      <div class="grid lg:grid-cols-3 gap-4 md:gap-6">
+        <div class="lg:col-span-2 space-y-4 md:space-y-6">
+          <div class="card p-4 md:p-6 animate-slide-up stagger-2">
+            <div class="flex items-center justify-between mb-4">
+              <h3 id="calendarMonth" class="font-display font-semibold text-lg md:text-xl"></h3>
+              <div class="flex gap-1">
+                <button class="btn-ghost p-2" onclick="changeMonth(-1)" aria-label="Mes anterior">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m15 18-6-6 6-6"></path>
+                  </svg>
+                </button>
+                <button class="btn-ghost p-2" onclick="changeMonth(1)" aria-label="Proximo mes">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m9 18 6-6-6-6"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            
+            <div class="calendar-grid mb-2">
+              <div class="text-center text-xs md:text-sm font-medium py-2" style="color: var(--text-muted);">Dom</div>
+              <div class="text-center text-xs md:text-sm font-medium py-2" style="color: var(--text-muted);">Seg</div>
+              <div class="text-center text-xs md:text-sm font-medium py-2" style="color: var(--text-muted);">Ter</div>
+              <div class="text-center text-xs md:text-sm font-medium py-2" style="color: var(--text-muted);">Qua</div>
+              <div class="text-center text-xs md:text-sm font-medium py-2" style="color: var(--text-muted);">Qui</div>
+              <div class="text-center text-xs md:text-sm font-medium py-2" style="color: var(--text-muted);">Sex</div>
+              <div class="text-center text-xs md:text-sm font-medium py-2" style="color: var(--text-muted);">Sab</div>
+            </div>
+            
+            <div id="calendarDays" class="calendar-grid"></div>
+            
+            <div class="flex items-center gap-4 mt-4 text-xs" style="color: var(--text-secondary);">
+              <div class="flex items-center gap-2">
+                <div class="w-3 h-3 rounded-full" style="background: var(--accent);"></div>
+                <span>Tem agendamentos</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-3 h-3 rounded" style="background: var(--danger-muted); color: var(--danger);">X</div>
+                <span>Dia lotado</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card p-4 md:p-6 animate-slide-up stagger-3">
+            <h3 id="selectedDateTitle" class="font-display font-semibold text-lg mb-4">Agendamentos do dia</h3>
+            <div id="dayAppointments" class="scrollable-list space-y-3"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-1">
+          <div id="agendaFormContainer" class="card p-4 md:p-6 animate-slide-up stagger-2">
+            <h3 class="font-display font-semibold text-lg mb-4">Novo Agendamento</h3>
+            <form onsubmit="quickSchedule(event)">
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-sm font-medium mb-2">Cliente</label>
+                  <select id="scheduleClient" class="input-field" required></select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-2">Servico</label>
+                  <select id="scheduleService" class="input-field" onchange="updateServiceValue()" required></select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-2">Data</label>
+                  <input type="date" id="scheduleDate" class="input-field" onchange="handleDateChange()" required>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-2">Horario</label>
+                  <div id="timeSlotsGrid" class="grid grid-cols-3 gap-2"></div>
+                  <input type="hidden" id="scheduleTime" required>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-2">Valor</label>
+                  <input type="text" id="scheduleValueDisplay" class="input-field" readonly style="background: var(--bg-elevated);">
+                  <input type="hidden" id="scheduleValue">
+                </div>
+                <button type="submit" class="btn-primary w-full">
+                  <span class="flex items-center justify-center gap-2">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 5v14M5 12h14"></path>
+                    </svg>
+                    Agendar
+                  </span>
+                </button>
+              </div>
+            </form>
+          </div>
+          
+          <div id="dayFullyBookedMessage" class="card p-6 text-center hidden">
+            <svg class="mx-auto mb-4" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="1.5">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+            <h4 class="font-display font-semibold mb-2" style="color: var(--danger);">Dia Lotado</h4>
+            <p class="text-sm" style="color: var(--text-muted);">Este dia esta completamente ocupado. Selecione outra data.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Page -->
+    <section id="page-services" class="page hidden p-4 md:p-6 lg:p-8">
+      <header class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl md:text-3xl lg:text-4xl font-bold mb-2 animate-slide-up">Servicos</h2>
+          <p class="animate-slide-up stagger-1" style="color: var(--text-secondary);">Gerencie os servicos oferecidos</p>
+        </div>
+        <button class="btn-primary animate-slide-up stagger-2" onclick="openServiceModal()">
+          <span class="flex items-center gap-2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            Novo Servico
+          </span>
+        </button>
+      </header>
+
+      <div id="servicesList" class="services-grid"></div>
+    </section>
+
+    <!-- Clients Page -->
+    <section id="page-clients" class="page hidden p-4 md:p-6 lg:p-8">
+      <header class="mb-6">
+        <h2 class="font-display text-2xl md:text-3xl lg:text-4xl font-bold mb-2 animate-slide-up">Clientes</h2>
+        <p class="animate-slide-up stagger-1" style="color: var(--text-secondary);">Gerencie sua base de clientes</p>
+      </header>
+
+      <div class="card p-4 mb-4 animate-slide-up stagger-2">
+        <div class="flex flex-col md:flex-row gap-3">
+          <div class="flex-1 relative">
+            <svg class="absolute left-4 top-1/2 -translate-y-1/2" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input type="text" id="searchInput" class="input-field" style="padding-left: 44px;" placeholder="Buscar por nome ou telefone..." oninput="filterClients()">
+          </div>
+          <div class="flex gap-2 flex-wrap">
+            <button class="btn-secondary filter-btn active" data-filter="all" onclick="setFilter('all')">Todos</button>
+            <button class="btn-secondary filter-btn" data-filter="scheduled" onclick="setFilter('scheduled')">Agendados</button>
+            <button class="btn-secondary filter-btn" data-filter="completed" onclick="setFilter('completed')">Realizados</button>
+            <button class="btn-secondary filter-btn" data-filter="cancelled" onclick="setFilter('cancelled')">Cancelados</button>
+          </div>
+          <button class="btn-primary" onclick="openNewClientModal()">
+            <span class="flex items-center gap-2">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12h14"></path>
+              </svg>
+              Adicionar
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div id="clientsList" class="clients-grid animate-slide-up stagger-3"></div>
+    </section>
+
+    <!-- Follow-up Page -->
+    <section id="page-followup" class="page hidden p-4 md:p-6 lg:p-8">
+      <header class="mb-6">
+        <h2 class="font-display text-2xl md:text-3xl lg:text-4xl font-bold mb-2 animate-slide-up">Follow-up</h2>
+        <p class="animate-slide-up stagger-1" style="color: var(--text-secondary);">Clientes que precisam de contato</p>
+      </header>
+
+      <div id="followupList" class="followup-grid animate-slide-up stagger-2"></div>
+    </section>
+
+    <!-- Client Profile Page -->
+    <section id="page-clientProfile" class="page hidden p-4 md:p-6 lg:p-8">
+      <header class="mb-6">
+        <button class="btn-ghost mb-4 flex items-center gap-2" onclick="navigateTo('clients')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+          Voltar para clientes
+        </button>
+        <div id="profileHeader" class="animate-slide-up"></div>
+      </header>
+
+      <div class="grid lg:grid-cols-3 gap-4 md:gap-6">
+        <div class="lg:col-span-1 space-y-4 md:space-y-6">
+          <div id="clientInfoCard" class="card p-4 md:p-6 animate-slide-up stagger-1"></div>
+
+          <div id="profileAppointmentForm" class="card p-4 md:p-6 animate-slide-up stagger-2">
+            <h3 class="font-display font-semibold text-lg mb-4">Registrar Atendimento</h3>
+            <form onsubmit="addAppointment(event)">
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-sm font-medium mb-2">Servico</label>
+                  <select id="profileServiceSelect" class="input-field" onchange="fillServiceValue()" required></select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-2">Data</label>
+                  <input type="date" id="appointmentDate" class="input-field" onchange="handleProfileDateChange()" required>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-2">Horario</label>
+                  <div id="profileTimeSlots" class="grid grid-cols-3 gap-2"></div>
+                  <input type="hidden" id="appointmentTime">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-2">Valor</label>
+                  <input type="text" id="appointmentValueDisplay" class="input-field" readonly style="background: var(--bg-elevated);" placeholder="Selecione um servico">
+                  <input type="hidden" id="appointmentValue">
+                </div>
+                <button type="submit" class="btn-primary w-full">Adicionar Atendimento</button>
+              </div>
+            </form>
+          </div>
+          
+          <div id="profileDayFullyBooked" class="card p-6 text-center hidden">
+            <svg class="mx-auto mb-3" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="1.5">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+            <h4 class="font-display font-semibold mb-1" style="color: var(--danger);">Dia Lotado</h4>
+            <p class="text-sm" style="color: var(--text-muted);">Selecione outra data.</p>
+          </div>
+
+          <div class="card p-4 md:p-6 animate-slide-up stagger-3">
+            <h3 class="font-display font-semibold text-lg mb-4">Follow-up</h3>
+            <div>
+              <label class="block text-sm font-medium mb-2">Proximo contato</label>
+              <input type="date" id="followupDate" class="input-field" onchange="updateFollowup()">
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2">
+          <div class="card p-4 md:p-6 animate-slide-up stagger-2">
+            <h3 class="font-display font-semibold text-lg mb-4">Historico de Atendimentos</h3>
+            <div id="appointmentHistory" class="appointment-history"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modals and Toast Container -->
+  <div id="newClientModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'newClientModal')">
+    <div class="modal-content p-5" onclick="event.stopPropagation()" style="max-width: 480px;">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="font-display font-semibold text-lg">Adicionar Cliente</h3>
+        <button class="btn-ghost p-2" onclick="closeNewClientModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="saveClient(event)">
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-2">Nome completo</label>
+            <input type="text" id="clientName" class="input-field" placeholder="Digite o nome do cliente" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Telefone</label>
+            <input type="tel" id="clientPhone" class="input-field" placeholder="(11) 99999-9999" oninput="formatPhone(this)" required>
+            <p id="phoneError" class="hidden mt-1" style="color: var(--danger); font-size: 14px;">Telefone invalido</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Observacoes (opcional)</label>
+            <textarea id="clientNotes" class="input-field resize-none" rows="2" placeholder="Preferencias, alergias, etc..."></textarea>
+          </div>
+        </div>
+        <div class="flex gap-3 mt-5">
+          <button type="submit" class="btn-primary flex-1">Salvar Cliente</button>
+          <button type="button" class="btn-secondary" onclick="closeNewClientModal()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="quickScheduleModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'quickScheduleModal')">
+    <div class="modal-content p-5" onclick="event.stopPropagation()" style="max-width: 480px;">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="font-display font-semibold text-lg">Novo Agendamento</h3>
+        <button class="btn-ghost p-2" onclick="closeQuickScheduleModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="submitQuickSchedule(event)">
+        <div class="space-y-3">
+          <div>
+            <label class="block text-sm font-medium mb-2">Cliente</label>
+            <select id="modalClient" class="input-field" required></select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Servico</label>
+            <select id="modalService" class="input-field" onchange="updateModalServiceValue()" required></select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium mb-2">Data</label>
+              <input type="date" id="modalDate" class="input-field" onchange="updateModalTimes()" required>
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-2">Horario</label>
+              <select id="modalTime" class="input-field" required></select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Valor</label>
+            <input type="text" id="modalValueDisplay" class="input-field" readonly style="background: var(--bg-elevated);" placeholder="Selecione um servico">
+            <input type="hidden" id="modalValue">
+          </div>
+        </div>
+        <div class="flex gap-3 mt-5">
+          <button type="submit" class="btn-primary flex-1">Criar Agendamento</button>
+          <button type="button" class="btn-secondary" onclick="closeQuickScheduleModal()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="editAppointmentModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'editAppointmentModal')">
+    <div class="modal-content p-5" onclick="event.stopPropagation()" style="max-width: 480px;">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="font-display font-semibold text-lg">Editar Agendamento</h3>
+        <button class="btn-ghost p-2" onclick="closeEditAppointmentModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="saveEditedAppointment(event)">
+        <input type="hidden" id="editApptId">
+        <div class="space-y-3">
+          <div>
+            <label class="block text-sm font-medium mb-2">Cliente</label>
+            <input type="text" id="editApptClient" class="input-field" readonly style="background: var(--bg-elevated);">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Servico</label>
+            <select id="editApptService" class="input-field" onchange="updateEditServiceValue()" required></select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium mb-2">Data</label>
+              <input type="date" id="editApptDate" class="input-field" onchange="updateEditTimes()" required>
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-2">Horario</label>
+              <select id="editApptTime" class="input-field" required></select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Valor</label>
+            <input type="text" id="editApptValueDisplay" class="input-field" readonly style="background: var(--bg-elevated);">
+            <input type="hidden" id="editApptValue">
+          </div>
+        </div>
+        <div class="flex gap-3 mt-5">
+          <button type="submit" class="btn-primary flex-1">Salvar Alteracoes</button>
+          <button type="button" class="btn-secondary" onclick="closeEditAppointmentModal()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="serviceModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'serviceModal')">
+    <div class="modal-content p-5" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-5">
+        <h3 id="serviceModalTitle" class="font-display font-semibold text-lg">Novo Servico</h3>
+        <button class="btn-ghost p-2" onclick="closeServiceModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="saveService(event)">
+        <input type="hidden" id="serviceId">
+        <div class="space-y-3">
+          <div>
+            <label class="block text-sm font-medium mb-2">Nome do servico</label>
+            <input type="text" id="serviceName" class="input-field" placeholder="Ex: Corte Degradê" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Descricao</label>
+            <textarea id="serviceDescription" class="input-field resize-none" rows="2" placeholder="Descricao do servico"></textarea>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Duracao (minutos)</label>
+            <input type="number" id="serviceDuration" class="input-field" placeholder="30" min="5" value="30">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Preco (R$)</label>
+            <input type="number" id="servicePrice" class="input-field" placeholder="50.00" step="0.01" min="0" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Cor</label>
+            <div class="flex gap-2 flex-wrap">
+              <button type="button" class="w-8 h-8 rounded-lg border-2 border-transparent" style="background: #d4a539;" data-color="#d4a539" onclick="selectColor(this)"></button>
+              <button type="button" class="w-8 h-8 rounded-lg border-2 border-transparent" style="background: #22c55e;" data-color="#22c55e" onclick="selectColor(this)"></button>
+              <button type="button" class="w-8 h-8 rounded-lg border-2 border-transparent" style="background: #3b82f6;" data-color="#3b82f6" onclick="selectColor(this)"></button>
+              <button type="button" class="w-8 h-8 rounded-lg border-2 border-transparent" style="background: #8b5cf6;" data-color="#8b5cf6" onclick="selectColor(this)"></button>
+              <button type="button" class="w-8 h-8 rounded-lg border-2 border-transparent" style="background: #f59e0b;" data-color="#f59e0b" onclick="selectColor(this)"></button>
+              <button type="button" class="w-8 h-8 rounded-lg border-2 border-transparent" style="background: #ef4444;" data-color="#ef4444" onclick="selectColor(this)"></button>
+              <button type="button" class="w-8 h-8 rounded-lg border-2 border-transparent" style="background: #14b8a6;" data-color="#14b8a6" onclick="selectColor(this)"></button>
+            </div>
+            <input type="hidden" id="serviceColor" value="#d4a539">
+          </div>
+        </div>
+        <div class="flex gap-3 mt-5">
+          <button type="submit" class="btn-primary flex-1">Salvar Servico</button>
+          <button type="button" class="btn-secondary" onclick="closeServiceModal()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    // ===============================
+    // Data Layer
+    // ===============================
+    
+    const STORAGE_KEY = 'barberflow_data';
+    
+    let appData = { clients: [], appointments: [], services: [] };
+    let currentFilter = 'all';
+    let currentClientId = null;
+    let currentCalendarDate = new Date();
+    let selectedCalendarDate = null;
+    let selectedTimeSlot = null;
+    let draggedElement = null;
+
+    const timeSlots = [];
+    for (let hour = 9; hour <= 18; hour++) {
+      timeSlots.push(`${hour.toString().padStart(2, '0')}:00`);
+      if (hour < 18) timeSlots.push(`${hour.toString().padStart(2, '0')}:30`);
+    }
+
+    const defaultServices = [
+      { id: 's1', name: 'Corte Tradicional', description: 'Corte classico com tesoura e maquina', duration: 30, price: 35, color: '#d4a539', icon: 'scissors' },
+      { id: 's2', name: 'Corte Degradê', description: 'Corte moderno com degradê lateral', duration: 40, price: 45, color: '#22c55e', icon: 'razor' },
+      { id: 's3', name: 'Barba', description: 'Aparar e modelar barba com navalha', duration: 20, price: 25, color: '#3b82f6', icon: 'beard' },
+      { id: 's4', name: 'Corte + Barba', description: 'Combo completo de corte e barba', duration: 50, price: 60, color: '#8b5cf6', icon: 'combo' },
+      { id: 's5', name: 'Pigmentacao', description: 'Pigmentacao de barba e cabelo', duration: 30, price: 40, color: '#f59e0b', icon: 'paint' },
+      { id: 's6', name: 'Hidratacao', description: 'Tratamento capilar hidratante', duration: 20, price: 30, color: '#14b8a6', icon: 'drop' }
+    ];
+
+    const serviceIcons = {
+      scissors: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>',
+      razor: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><rect x="2" y="14" width="6" height="8" rx="1"/></svg>',
+      beard: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8 2 5 5 5 9c0 2 .5 4 2 6 1 1 2 3 2 5v2h6v-2c0-2 1-4 2-5 1.5-2 2-4 2-6 0-4-3-7-7-7z"/><path d="M9 13h6"/></svg>',
+      combo: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>',
+      paint: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 3H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/><path d="M12 11v10"/><path d="M8 21h8"/></svg>',
+      drop: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
+      default: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>'
+    };
+
+    const kanbanColumns = [
+      { id: 'scheduled', title: 'Agendados', color: 'var(--info)', bgColor: 'var(--info-muted)' },
+      { id: 'completed', title: 'Concluidos', color: 'var(--success)', bgColor: 'var(--success-muted)' },
+      { id: 'cancelled', title: 'Cancelados', color: 'var(--danger)', bgColor: 'var(--danger-muted)' }
+    ];
+
+    function loadData() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) appData = JSON.parse(stored);
+      } catch (e) { console.error('Error loading data:', e); }
+      
+      if (!appData.services || appData.services.length === 0) { appData.services = defaultServices; saveData(); }
+      if (appData.clients.length === 0) initSampleData();
+      autoUpdateAllPastAppointments();
+    }
+
+    function saveData() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); }
+      catch (e) { console.error('Error saving data:', e); }
+    }
+
+    function isDateTimeInPast(dateStr, timeStr) {
+      const now = new Date();
+      const today = formatDate(now);
+      const currentTime = now.getHours() * 60 + now.getMinutes();
+      if (dateStr < today) return true;
+      if (dateStr === today && timeStr) {
+        const [hours, minutes] = timeStr.split(':').map(Number);
+        return (hours * 60 + minutes) < currentTime;
+      }
+      return false;
+    }
+
+    function autoUpdateAllPastAppointments() {
+      let updated = false;
+      appData.appointments.forEach(appt => {
+        if (appt.status === 'scheduled' && isDateTimeInPast(appt.date, appt.time)) {
+          appt.status = 'completed';
+          const client = appData.clients.find(c => c.id === appt.clientId);
+          if (client && client.status !== 'cancelled') {
+            client.status = 'completed';
+            const followupDate = new Date();
+            followupDate.setDate(followupDate.getDate() + 30);
+            client.followupDate = formatDate(followupDate);
+          }
+          updated = true;
+        }
+      });
+      if (updated) saveData();
+    }
+
+    function isTimeSlotBooked(date, time, excludeApptId = null) {
+      return appData.appointments.some(a => a.date === date && a.time === time && a.status === 'scheduled' && a.id !== excludeApptId);
+    }
+
+    function isDayFullyBooked(date) {
+      const bookedSlots = appData.appointments.filter(a => a.date === date && a.status === 'scheduled' && a.time).map(a => a.time);
+      return timeSlots.every(slot => bookedSlots.includes(slot));
+    }
+
+    function initSampleData() {
+      const sampleClients = [
+        { id: '1', name: 'Carlos Silva', phone: '(11) 99999-1234', status: 'completed', notes: 'Prefere corte degradê', createdAt: Date.now() - 86400000 * 5 },
+        { id: '2', name: 'Joao Pedro', phone: '(11) 98888-5678', status: 'scheduled', notes: '', createdAt: Date.now() - 86400000 * 3 },
+        { id: '3', name: 'Lucas Oliveira', phone: '(11) 97777-9012', status: 'scheduled', notes: 'Cliente VIP', createdAt: Date.now() - 86400000 * 2 },
+        { id: '4', name: 'Rafael Santos', phone: '(11) 96666-3456', status: 'completed', notes: '', createdAt: Date.now() - 86400000 },
+        { id: '5', name: 'Bruno Costa', phone: '(11) 95555-7890', status: 'cancelled', notes: '', createdAt: Date.now() - 86400000 * 4 }
+      ];
+      const today = new Date();
+      const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
+      const yesterday = new Date(today); yesterday.setDate(yesterday.getDate() - 1);
+      const sampleAppointments = [
+        { id: 'a1', clientId: '1', serviceId: 's4', date: formatDate(yesterday), time: '10:00', value: 60, status: 'completed', createdAt: Date.now() - 86400000 },
+        { id: 'a2', clientId: '2', serviceId: 's2', date: formatDate(tomorrow), time: '14:00', value: 45, status: 'scheduled', createdAt: Date.now() },
+        { id: 'a3', clientId: '3', serviceId: 's4', date: formatDate(tomorrow), time: '15:30', value: 60, status: 'scheduled', createdAt: Date.now() },
+        { id: 'a4', clientId: '4', serviceId: 's1', date: formatDate(today), time: '11:00', value: 35, status: 'scheduled', createdAt: Date.now() },
+        { id: 'a5', clientId: '5', serviceId: 's2', date: formatDate(yesterday), time: '11:00', value: 45, status: 'cancelled', createdAt: Date.now() - 86400000 * 2 }
+      ];
+      sampleClients[0].followupDate = formatDate(new Date(Date.now() + 86400000 * 7));
+      sampleClients[3].followupDate = formatDate(new Date(Date.now() - 86400000));
+      appData.clients = sampleClients;
+      appData.appointments = sampleAppointments;
+      saveData();
+    }
+
+    function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2); }
+    function formatDate(date) { return new Date(date).toISOString().split('T')[0]; }
+    function formatCurrency(value) { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value); }
+    function formatDisplayDate(dateStr) { return new Date(dateStr + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }); }
+    function formatPhone(input) {
+      let value = input.value.replace(/\D/g, '');
+      if (value.length > 11) value = value.slice(0, 11);
+      if (value.length > 0) value = '(' + value;
+      if (value.length > 3) value = value.slice(0, 3) + ') ' + value.slice(3);
+      if (value.length > 10) value = value.slice(0, 10) + '-' + value.slice(10);
+      input.value = value;
+    }
+    function validatePhone(phone) { const cleaned = phone.replace(/\D/g, ''); return cleaned.length >= 10 && cleaned.length <= 11; }
+    function getStatusBadge(status) {
+      const badges = { scheduled: '<span class="badge badge-scheduled">Agendado</span>', completed: '<span class="badge badge-completed">Realizado</span>', cancelled: '<span class="badge badge-cancelled">Cancelado</span>', pending: '<span class="badge badge-pending">Pendente</span>' };
+      return badges[status] || '';
+    }
+    function getServiceIcon(iconName) { return serviceIcons[iconName] || serviceIcons.default; }
+
+    // Navigation
+    function navigateTo(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+      const targetPage = document.getElementById('page-' + page);
+      if (targetPage) targetPage.classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.toggle('active', item.dataset.page === page));
+      closeMobileMenu();
+      if (page === 'dashboard') renderDashboard();
+      else if (page === 'clients') renderClientsList();
+      else if (page === 'followup') renderFollowupList();
+      else if (page === 'agenda') renderAgenda();
+      else if (page === 'services') renderServicesList();
+      else if (page === 'kanban') renderKanban();
+      else if (page === 'clientProfile') renderClientProfile();
+    }
+
+    // Kanban
+    function renderKanban() {
+      const container = document.getElementById('kanbanBoard');
+      container.innerHTML = kanbanColumns.map(column => {
+        const columnAppts = appData.appointments.filter(a => a.status === column.id);
+        return `
+          <div class="kanban-column" data-status="${column.id}" ondragover="handleDragOver(event)" ondrop="handleDrop(event)" ondragleave="handleDragLeave(event)">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <div class="w-2.5 h-2.5 rounded-full" style="background: ${column.color};"></div>
+                <h4 class="font-display font-semibold text-sm">${column.title}</h4>
+              </div>
+              <span class="text-xs font-medium px-2 py-1 rounded-full" style="background: ${column.bgColor}; color: ${column.color};">${columnAppts.length}</span>
+            </div>
+            <div class="kanban-cards-container space-y-2" id="kanban-${column.id}">
+              ${columnAppts.map(appt => renderKanbanCard(appt)).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderKanbanCard(appt) {
+      const client = appData.clients.find(c => c.id === appt.clientId);
+      const service = appData.services.find(s => s.id === appt.serviceId);
+      if (!client) return '';
+      const column = kanbanColumns.find(c => c.id === appt.status);
+      const borderColor = column ? column.color : 'var(--border)';
+      return `
+        <div class="kanban-card" draggable="true" data-id="${appt.id}" ondragstart="handleDragStart(event)" ondragend="handleDragEnd(event)" style="border-left: 3px solid ${borderColor};">
+          <div class="flex items-start justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background: ${service ? service.color : 'var(--accent)'}20;">
+                <span class="font-display font-bold text-xs" style="color: ${service ? service.color : 'var(--accent)'};">${client.name.charAt(0)}</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="font-medium text-sm truncate">${client.name}</p>
+                <p class="text-xs truncate" style="color: var(--text-muted);">${service ? service.name : 'Servico'}</p>
+              </div>
+            </div>
+            <button class="btn-ghost p-1" onclick="event.stopPropagation(); openEditAppointmentModal('${appt.id}')" title="Editar">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+            </button>
+          </div>
+          <div class="flex items-center justify-between mt-2">
+            <div class="flex items-center gap-1 text-xs" style="color: var(--text-secondary);">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              ${appt.time || '--:--'}
+            </div>
+            <span class="font-display font-bold text-sm" style="color: var(--accent);">${formatCurrency(appt.value)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleDragStart(event) { draggedElement = event.target; event.target.classList.add('dragging'); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', event.target.dataset.id); }
+    function handleDragEnd(event) { event.target.classList.remove('dragging'); document.querySelectorAll('.kanban-column').forEach(col => col.classList.remove('drag-over')); }
+    function handleDragOver(event) { event.preventDefault(); event.currentTarget.classList.add('drag-over'); }
+    function handleDragLeave(event) { event.currentTarget.classList.remove('drag-over'); }
+    function handleDrop(event) {
+      event.preventDefault();
+      const column = event.currentTarget;
+      column.classList.remove('drag-over');
+      const apptId = event.dataTransfer.getData('text/plain');
+      const newStatus = column.dataset.status;
+      const appt = appData.appointments.find(a => a.id === apptId);
+      if (appt && appt.status !== newStatus) {
+        const oldStatus = appt.status;
+        appt.status = newStatus;
+        const client = appData.clients.find(c => c.id === appt.clientId);
+        if (client) {
+          client.status = newStatus;
+          if (newStatus === 'completed' && oldStatus !== 'completed') {
+            const followupDate = new Date();
+            followupDate.setDate(followupDate.getDate() + 30);
+            client.followupDate = formatDate(followupDate);
+          }
+        }
+        saveData();
+        renderKanban();
+        renderAgenda();
+        const statusNames = { scheduled: 'Agendado', completed: 'Concluido', cancelled: 'Cancelado' };
+        showToast(`Status alterado para ${statusNames[newStatus]}`, 'success');
+      }
+    }
+
+    // Dashboard
+    function renderDashboard() {
+      const clients = appData.clients;
+      const appointments = appData.appointments;
+      document.getElementById('statTotal').textContent = clients.length;
+      document.getElementById('statScheduled').textContent = appointments.filter(a => a.status === 'scheduled').length;
+      document.getElementById('statCompleted').textContent = appointments.filter(a => a.status === 'completed').length;
+      document.getElementById('statCancelled').textContent = appointments.filter(a => a.status === 'cancelled').length;
+      const today = formatDate(new Date());
+      document.getElementById('statFollowup').textContent = clients.filter(c => c.followupDate && c.followupDate <= today).length;
+      const revenue = appointments.filter(a => a.status === 'completed').reduce((sum, a) => sum + (parseFloat(a.value) || 0), 0);
+      document.getElementById('statRevenue').textContent = formatCurrency(revenue);
+      const followupCount = clients.filter(c => c.followupDate && c.followupDate <= today).length;
+      const badge = document.getElementById('followupBadge');
+      if (followupCount > 0) { badge.textContent = followupCount; badge.classList.remove('hidden'); } else badge.classList.add('hidden');
+      const recentAppts = appointments.sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);
+      const apptsContainer = document.getElementById('recentAppointments');
+      apptsContainer.innerHTML = recentAppts.length ? recentAppts.map(appt => {
+        const client = clients.find(c => c.id === appt.clientId);
+        const service = appData.services.find(s => s.id === appt.serviceId);
+        if (!client) return '';
+        return `<div class="flex items-center justify-between p-3 rounded-xl" style="background: var(--bg-elevated);">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background: var(--accent-muted);"><span class="font-display font-bold text-sm" style="color: var(--accent);">${client.name.charAt(0)}</span></div>
+            <div class="min-w-0"><p class="font-medium text-sm truncate">${client.name}</p><p class="text-xs truncate" style="color: var(--text-muted);">${service ? service.name : 'Servico'} ${appt.time ? '- ' + appt.time : ''}</p></div>
+          </div>
+          <div class="text-right shrink-0 ml-2">${getStatusBadge(appt.status)}<p class="text-xs font-medium mt-1">${formatCurrency(appt.value)}</p></div>
+        </div>`;
+      }).join('') : '<p class="text-center py-8" style="color: var(--text-muted);">Nenhum atendimento registrado</p>';
+      const recentClients = clients.sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);
+      const clientsContainer = document.getElementById('recentClients');
+      clientsContainer.innerHTML = recentClients.length ? recentClients.map(client => `
+        <div class="flex items-center justify-between p-3 rounded-xl cursor-pointer" style="background: var(--bg-elevated);" onclick="openClientProfile('${client.id}')">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background: var(--accent-muted);"><span class="font-display font-bold text-sm" style="color: var(--accent);">${client.name.charAt(0)}</span></div>
+            <div class="min-w-0"><p class="font-medium text-sm truncate">${client.name}</p><p class="text-xs" style="color: var(--text-muted);">${client.phone}</p></div>
+          </div>
+          ${getStatusBadge(client.status)}
+        </div>
+      `).join('') : '<p class="text-center py-8" style="color: var(--text-muted);">Nenhum cliente cadastrado</p>';
+    }
+
+    // Agenda
+    function renderAgenda() { renderCalendar(); populateScheduleForm(); renderTimeSlots(); }
+
+    function renderCalendar() {
+      const monthNames = ['Janeiro', 'Fevereiro', 'Marco', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+      const year = currentCalendarDate.getFullYear();
+      const month = currentCalendarDate.getMonth();
+      document.getElementById('calendarMonth').textContent = `${monthNames[month]} ${year}`;
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      const startDay = firstDay.getDay();
+      const totalDays = lastDay.getDate();
+      const today = formatDate(new Date());
+      const container = document.getElementById('calendarDays');
+      let html = '';
+      const prevMonth = new Date(year, month, 0);
+      const prevDays = prevMonth.getDate();
+      for (let i = startDay - 1; i >= 0; i--) html += `<div class="calendar-day other-month">${prevDays - i}</div>`;
+      for (let day = 1; day <= totalDays; day++) {
+        const dateStr = formatDate(new Date(year, month, day));
+        const hasAppts = appData.appointments.some(a => a.date === dateStr && a.status !== 'cancelled');
+        const isToday = dateStr === today;
+        const isSelected = dateStr === selectedCalendarDate;
+        const isFullyBooked = isDayFullyBooked(dateStr);
+        let classes = 'calendar-day';
+        if (isToday) classes += ' today';
+        if (hasAppts && !isFullyBooked) classes += ' has-appointments';
+        if (isSelected) classes += ' selected';
+        if (isFullyBooked) classes += ' fully-booked';
+        const onClickHandler = isFullyBooked ? '' : `onclick="selectDate('${dateStr}')"`;
+        html += `<div class="${classes}" ${onClickHandler}>${day}</div>`;
+      }
+      const remaining = 42 - (startDay + totalDays);
+      for (let i = 1; i <= remaining; i++) html += `<div class="calendar-day other-month">${i}</div>`;
+      container.innerHTML = html;
+    }
+
+    function changeMonth(delta) { currentCalendarDate.setMonth(currentCalendarDate.getMonth() + delta); renderCalendar(); }
+
+    function selectDate(dateStr) {
+      if (isDayFullyBooked(dateStr)) { showToast('Este dia esta completamente ocupado', 'error'); return; }
+      selectedCalendarDate = dateStr;
+      document.getElementById('scheduleDate').value = dateStr;
+      renderCalendar();
+      renderDayAppointments(dateStr);
+      handleDateChange();
+    }
+
+    function handleDateChange() {
+      const date = document.getElementById('scheduleDate').value;
+      const isFullyBooked = isDayFullyBooked(date);
+      const formContainer = document.getElementById('agendaFormContainer');
+      const messageContainer = document.getElementById('dayFullyBookedMessage');
+      if (isFullyBooked) { formContainer.classList.add('hidden'); messageContainer.classList.remove('hidden'); }
+      else { formContainer.classList.remove('hidden'); messageContainer.classList.add('hidden'); updateAvailableTimes(); }
+    }
+
+    function renderDayAppointments(dateStr) {
+      const container = document.getElementById('dayAppointments');
+      document.getElementById('selectedDateTitle').textContent = formatDisplayDate(dateStr);
+      const dayAppts = appData.appointments.filter(a => a.date === dateStr).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+      if (dayAppts.length === 0) { container.innerHTML = '<p class="text-center py-8" style="color: var(--text-muted);">Nenhum agendamento para este dia</p>'; return; }
+      container.innerHTML = dayAppts.map(appt => {
+        const client = appData.clients.find(c => c.id === appt.clientId);
+        const service = appData.services.find(s => s.id === appt.serviceId);
+        if (!client) return '';
+        return `<div class="p-4 rounded-xl" style="background: var(--bg-elevated);">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: ${service ? service.color : 'var(--accent)'}20;"><span class="font-display font-bold" style="color: ${service ? service.color : 'var(--accent)'};">${appt.time ? appt.time.slice(0, 2) : client.name.charAt(0)}</span></div>
+              <div class="min-w-0"><p class="font-medium truncate">${client.name}</p><p class="text-xs truncate" style="color: var(--text-muted);">${service ? service.name : 'Servico'} - ${appt.time || 'Sem horario'}</p></div>
+            </div>
+            <div class="text-right shrink-0 ml-2">${getStatusBadge(appt.status)}<p class="font-display font-bold text-sm mt-1">${formatCurrency(appt.value)}</p></div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderTimeSlots() {
+      const container = document.getElementById('timeSlotsGrid');
+      const selectedDate = document.getElementById('scheduleDate').value;
+      container.innerHTML = timeSlots.map(time => {
+        const isDisabled = selectedDate && isTimeSlotBooked(selectedDate, time);
+        const isSelected = selectedTimeSlot === time;
+        let classes = 'time-slot';
+        if (isDisabled) classes += ' disabled';
+        if (isSelected) classes += ' selected';
+        return `<div class="${classes}" onclick="${isDisabled ? '' : `selectTimeSlot('${time}')`}">${time}</div>`;
+      }).join('');
+    }
+
+    function selectTimeSlot(time) { selectedTimeSlot = time; document.getElementById('scheduleTime').value = time; renderTimeSlots(); }
+
+    function updateAvailableTimes() { selectedTimeSlot = null; document.getElementById('scheduleTime').value = ''; renderTimeSlots(); if (selectedCalendarDate) renderDayAppointments(selectedCalendarDate); }
+
+    function populateScheduleForm() {
+      document.getElementById('scheduleClient').innerHTML = '<option value="">Selecione o cliente</option>' + appData.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      document.getElementById('scheduleService').innerHTML = '<option value="">Selecione o servico</option>' + appData.services.map(s => `<option value="${s.id}">${s.name} - ${formatCurrency(s.price)}</option>`).join('');
+      document.getElementById('scheduleDate').value = formatDate(new Date());
+      handleDateChange();
+    }
+
+    function updateServiceValue() {
+      const service = appData.services.find(s => s.id === document.getElementById('scheduleService').value);
+      if (service) { document.getElementById('scheduleValue').value = service.price; document.getElementById('scheduleValueDisplay').value = formatCurrency(service.price); }
+      else { document.getElementById('scheduleValue').value = ''; document.getElementById('scheduleValueDisplay').value = ''; }
+    }
+
+    function quickSchedule(event) {
+      event.preventDefault();
+      const clientId = document.getElementById('scheduleClient').value;
+      const serviceId = document.getElementById('scheduleService').value;
+      const date = document.getElementById('scheduleDate').value;
+      const time = document.getElementById('scheduleTime').value;
+      const value = parseFloat(document.getElementById('scheduleValue').value) || 0;
+      if (!clientId || !serviceId || !date || !time) { showToast('Preencha todos os campos', 'error'); return; }
+      if (isTimeSlotBooked(date, time)) { showToast('Este horario ja esta ocupado', 'error'); return; }
+      const isPast = isDateTimeInPast(date, time);
+      const status = isPast ? 'completed' : 'scheduled';
+      appData.appointments.push({ id: generateId(), clientId, serviceId, date, time, value, status, createdAt: Date.now() });
+      const client = appData.clients.find(c => c.id === clientId);
+      if (client) { client.status = status; if (status === 'completed') { const followupDate = new Date(); followupDate.setDate(followupDate.getDate() + 30); client.followupDate = formatDate(followupDate); } }
+      saveData();
+      document.getElementById('scheduleClient').value = '';
+      document.getElementById('scheduleService').value = '';
+      document.getElementById('scheduleValue').value = '';
+      document.getElementById('scheduleValueDisplay').value = '';
+      selectedTimeSlot = null;
+      renderAgenda();
+      if (isPast) showToast('Agendamento registrado como concluido (data/horario passado)', 'warning');
+      else showToast('Agendamento criado com sucesso!', 'success');
+    }
+
+    // Services
+    function renderServicesList() {
+      const container = document.getElementById('servicesList');
+      if (appData.services.length === 0) { container.innerHTML = '<p class="text-center py-8 card" style="color: var(--text-muted);">Nenhum servico cadastrado</p>'; return; }
+      container.innerHTML = appData.services.map((service, index) => `
+        <div class="card p-4 animate-slide-up stagger-${(index % 4) + 1}" style="--card-accent: ${service.color};">
+          <div class="flex items-start justify-between mb-3">
+            <div class="service-icon" style="background: ${service.color}20; color: ${service.color};">${getServiceIcon(service.icon)}</div>
+            <div class="flex gap-1">
+              <button class="btn-ghost p-1.5" onclick="editService('${service.id}')" title="Editar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></button>
+              <button class="btn-ghost p-1.5" onclick="deleteService('${service.id}')" title="Excluir"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
+            </div>
+          </div>
+          <h4 class="font-display font-semibold mb-1">${service.name}</h4>
+          <p class="text-xs mb-3" style="color: var(--text-muted);">${service.description || 'Sem descricao'}</p>
+          <div class="flex items-center justify-between"><span class="text-xs" style="color: var(--text-secondary);">${service.duration} min</span><span class="font-display font-bold" style="color: ${service.color};">${formatCurrency(service.price)}</span></div>
+        </div>
+      `).join('');
+    }
+
+    function openServiceModal(serviceId = null) {
+      const modal = document.getElementById('serviceModal');
+      const title = document.getElementById('serviceModalTitle');
+      if (serviceId) {
+        const service = appData.services.find(s => s.id === serviceId);
+        if (service) {
+          title.textContent = 'Editar Servico';
+          document.getElementById('serviceId').value = service.id;
+          document.getElementById('serviceName').value = service.name;
+          document.getElementById('serviceDescription').value = service.description || '';
+          document.getElementById('serviceDuration').value = service.duration;
+          document.getElementById('servicePrice').value = service.price;
+          document.getElementById('serviceColor').value = service.color;
+          selectColorButton(service.color);
+        }
+      } else {
+        title.textContent = 'Novo Servico';
+        document.getElementById('serviceId').value = '';
+        document.getElementById('serviceName').value = '';
+        document.getElementById('serviceDescription').value = '';
+        document.getElementById('serviceDuration').value = '30';
+        document.getElementById('servicePrice').value = '';
+        document.getElementById('serviceColor').value = '#d4a539';
+        selectColorButton('#d4a539');
+      }
+      modal.classList.add('active');
+    }
+
+    function closeServiceModal(event) { if (event && event.target !== event.currentTarget) return; document.getElementById('serviceModal').classList.remove('active'); }
+    function selectColor(button) { document.querySelectorAll('[onclick="selectColor(this)"]').forEach(btn => btn.style.borderColor = 'transparent'); button.style.borderColor = 'white'; document.getElementById('serviceColor').value = button.dataset.color; }
+    function selectColorButton(color) { document.querySelectorAll('[onclick="selectColor(this)"]').forEach(btn => btn.style.borderColor = btn.dataset.color === color ? 'white' : 'transparent'); }
+
+    function saveService(event) {
+      event.preventDefault();
+      const id = document.getElementById('serviceId').value;
+      const name = document.getElementById('serviceName').value.trim();
+      const description = document.getElementById('serviceDescription').value.trim();
+      const duration = parseInt(document.getElementById('serviceDuration').value) || 30;
+      const price = parseFloat(document.getElementById('servicePrice').value) || 0;
+      const color = document.getElementById('serviceColor').value;
+      if (id) { const index = appData.services.findIndex(s => s.id === id); if (index !== -1) appData.services[index] = { ...appData.services[index], name, description, duration, price, color }; }
+      else appData.services.push({ id: generateId(), name, description, duration, price, color, icon: 'default' });
+      saveData();
+      closeServiceModal();
+      renderServicesList();
+      showToast(id ? 'Servico atualizado!' : 'Servico criado!', 'success');
+    }
+
+    function editService(serviceId) { openServiceModal(serviceId); }
+    function deleteService(serviceId) { if (confirm('Tem certeza que deseja excluir este servico?')) { appData.services = appData.services.filter(s => s.id !== serviceId); saveData(); renderServicesList(); showToast('Servico excluido!', 'warning'); } }
+
+    // Clients
+    function renderClientsList() {
+      const container = document.getElementById('clientsList');
+      let clients = [...appData.clients];
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+      if (searchTerm) clients = clients.filter(c => c.name.toLowerCase().includes(searchTerm) || c.phone.includes(searchTerm));
+      if (currentFilter !== 'all') clients = clients.filter(c => c.status === currentFilter);
+      if (clients.length === 0) { container.innerHTML = '<p class="text-center py-8 card" style="color: var(--text-muted);">Nenhum cliente encontrado</p>'; return; }
+      container.innerHTML = clients.map((client, index) => {
+        const lastAppt = appData.appointments.filter(a => a.clientId === client.id && a.status === 'completed').sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+        const totalSpent = appData.appointments.filter(a => a.clientId === client.id && a.status === 'completed').reduce((sum, a) => sum + (parseFloat(a.value) || 0), 0);
+        return `<div class="card p-4 cursor-pointer animate-slide-up stagger-${(index % 4) + 1}" onclick="openClientProfile('${client.id}')">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: var(--accent-muted);"><span class="font-display font-bold text-lg" style="color: var(--accent);">${client.name.charAt(0)}</span></div>
+              <div><h3 class="font-display font-semibold">${client.name}</h3><p class="text-sm" style="color: var(--text-secondary);">${client.phone}</p></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4">${getStatusBadge(client.status)}<div class="text-right"><p class="text-xs" style="color: var(--text-muted);">Total gasto</p><p class="font-display font-bold" style="color: var(--accent);">${formatCurrency(totalSpent)}</p></div><svg style="color: var(--text-muted);" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"></path></svg></div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function filterClients() { renderClientsList(); }
+    function setFilter(filter) { currentFilter = filter; document.querySelectorAll('.filter-btn').forEach(btn => { const isActive = btn.dataset.filter === filter; btn.classList.toggle('active', isActive); btn.style.background = isActive ? 'var(--accent-muted)' : ''; btn.style.borderColor = isActive ? 'var(--accent)' : ''; btn.style.color = isActive ? 'var(--accent)' : ''; }); renderClientsList(); }
+
+    // Client Profile
+    function openClientProfile(clientId) { currentClientId = clientId; navigateTo('clientProfile'); }
+
+    function renderClientProfile() {
+      const client = appData.clients.find(c => c.id === currentClientId);
+      if (!client) { navigateTo('clients'); return; }
+      document.getElementById('profileHeader').innerHTML = `<div class="flex items-center gap-4"><div class="w-14 h-14 rounded-2xl flex items-center justify-center" style="background: var(--accent-muted);"><span class="font-display font-bold text-2xl" style="color: var(--accent);">${client.name.charAt(0)}</span></div><div><h2 class="font-display text-2xl md:text-3xl font-bold">${client.name}</h2><p style="color: var(--text-secondary);">${client.phone}</p></div></div>`;
+      const completedAppts = appData.appointments.filter(a => a.clientId === client.id && a.status === 'completed');
+      const totalSpent = completedAppts.reduce((sum, a) => sum + (parseFloat(a.value) || 0), 0);
+      const lastAppt = completedAppts.sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+      const totalAppts = appData.appointments.filter(a => a.clientId === client.id).length;
+      document.getElementById('clientInfoCard').innerHTML = `<div class="space-y-3 text-sm"><div class="flex justify-between items-center py-2" style="border-bottom: 1px solid var(--border);"><span style="color: var(--text-secondary);">Status</span>${getStatusBadge(client.status)}</div><div class="flex justify-between items-center py-2" style="border-bottom: 1px solid var(--border);"><span style="color: var(--text-secondary);">Total gasto</span><span class="font-display font-bold" style="color: var(--accent);">${formatCurrency(totalSpent)}</span></div><div class="flex justify-between items-center py-2" style="border-bottom: 1px solid var(--border);"><span style="color: var(--text-secondary);">Atendimentos</span><span class="font-display font-bold">${totalAppts}</span></div><div class="flex justify-between items-center py-2" style="border-bottom: 1px solid var(--border);"><span style="color: var(--text-secondary);">Ultimo atendimento</span><span class="font-medium">${lastAppt ? formatDisplayDate(lastAppt.date) : 'Nenhum'}</span></div><div class="flex justify-between items-center py-2"><span style="color: var(--text-secondary);">Cliente desde</span><span class="font-medium">${formatDisplayDate(formatDate(new Date(client.createdAt)))}</span></div>${client.notes ? `<div class="pt-3" style="border-top: 1px solid var(--border);"><p class="text-xs mb-1" style="color: var(--text-muted);">Observacoes:</p><p class="text-sm">${client.notes}</p></div>` : ''}</div>`;
+      document.getElementById('profileServiceSelect').innerHTML = '<option value="">Selecione o servico</option>' + appData.services.map(s => `<option value="${s.id}">${s.name} - ${formatCurrency(s.price)}</option>`).join('');
+      document.getElementById('followupDate').value = client.followupDate || '';
+      document.getElementById('appointmentDate').value = formatDate(new Date());
+      handleProfileDateChange();
+      renderAppointmentHistory();
+    }
+
+    function handleProfileDateChange() {
+      const date = document.getElementById('appointmentDate').value;
+      const isFullyBooked = isDayFullyBooked(date);
+      const formContainer = document.getElementById('profileAppointmentForm');
+      const messageContainer = document.getElementById('profileDayFullyBooked');
+      if (isFullyBooked) { formContainer.classList.add('hidden'); messageContainer.classList.remove('hidden'); }
+      else { formContainer.classList.remove('hidden'); messageContainer.classList.add('hidden'); updateProfileTimeSlots(); }
+    }
+
+    function updateProfileTimeSlots() {
+      const date = document.getElementById('appointmentDate').value;
+      const container = document.getElementById('profileTimeSlots');
+      container.innerHTML = timeSlots.map(time => {
+        const isDisabled = isTimeSlotBooked(date, time);
+        const isSelected = document.getElementById('appointmentTime').value === time;
+        let classes = 'time-slot';
+        if (isDisabled) classes += ' disabled';
+        if (isSelected) classes += ' selected';
+        return `<div class="${classes}" onclick="${isDisabled ? '' : `selectProfileTimeSlot('${time}')`}">${time}</div>`;
+      }).join('');
+    }
+
+    function selectProfileTimeSlot(time) { document.getElementById('appointmentTime').value = time; updateProfileTimeSlots(); }
+    function fillServiceValue() { const service = appData.services.find(s => s.id === document.getElementById('profileServiceSelect').value); if (service) { document.getElementById('appointmentValue').value = service.price; document.getElementById('appointmentValueDisplay').value = formatCurrency(service.price); } else { document.getElementById('appointmentValue').value = ''; document.getElementById('appointmentValueDisplay').value = ''; } }
+
+    function renderAppointmentHistory() {
+      const container = document.getElementById('appointmentHistory');
+      const appointments = appData.appointments.filter(a => a.clientId === currentClientId).sort((a, b) => new Date(b.date) - new Date(a.date));
+      if (appointments.length === 0) { container.innerHTML = '<p class="text-center py-4" style="color: var(--text-muted);">Nenhum atendimento registrado</p>'; return; }
+      container.innerHTML = appointments.map(appt => {
+        const service = appData.services.find(s => s.id === appt.serviceId);
+        return `<div class="p-4 rounded-xl" style="background: var(--bg-elevated);">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3"><div class="service-icon" style="background: ${service ? service.color : 'var(--accent)'}20; color: ${service ? service.color : 'var(--accent)'};">${service ? getServiceIcon(service.icon) : getServiceIcon('default')}</div><div><p class="font-medium">${service ? service.name : 'Servico'}</p><p class="text-xs" style="color: var(--text-muted);">${formatDisplayDate(appt.date)} ${appt.time ? 'as ' + appt.time : ''}</p></div></div>
+            <div class="flex items-center gap-3">${getStatusBadge(appt.status)}<span class="font-display font-bold">${formatCurrency(appt.value)}</span></div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // Follow-up
+    function renderFollowupList() {
+      const container = document.getElementById('followupList');
+      const today = formatDate(new Date());
+      const followupClients = appData.clients.filter(c => c.followupDate).map(c => ({ ...c, isOverdue: c.followupDate < today, isToday: c.followupDate === today })).filter(c => c.isOverdue || c.isToday).sort((a, b) => a.followupDate.localeCompare(b.followupDate));
+      if (followupClients.length === 0) {
+        container.innerHTML = '<div class="card p-8 text-center"><svg class="mx-auto mb-4" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg><p style="color: var(--text-muted);">Nenhum follow-up pendente</p></div>';
+        return;
+      }
+      container.innerHTML = followupClients.map((client, index) => `
+        <div class="card p-4 cursor-pointer animate-slide-up stagger-${(index % 4) + 1}" onclick="openClientProfile('${client.id}')">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background: ${client.isOverdue ? 'var(--danger-muted)' : 'var(--warning-muted)'};"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${client.isOverdue ? 'var(--danger)' : 'var(--warning)'}" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg></div><div><h3 class="font-display font-semibold">${client.name}</h3><p class="text-sm" style="color: var(--text-secondary);">${client.phone}</p></div></div>
+            <div class="flex items-center gap-3"><span class="badge ${client.isOverdue ? 'badge-cancelled' : 'badge-pending'}">${client.isOverdue ? 'Atrasado' : 'Hoje'}</span><div class="text-right"><p class="text-xs" style="color: var(--text-muted);">Data follow-up</p><p class="font-medium text-sm">${formatDisplayDate(client.followupDate)}</p></div></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // New Client
+    function openNewClientModal() { document.getElementById('clientName').value = ''; document.getElementById('clientPhone').value = ''; document.getElementById('clientNotes').value = ''; document.getElementById('phoneError').classList.add('hidden'); document.getElementById('newClientModal').classList.add('active'); }
+    function closeNewClientModal(event) { if (event && event.target !== event.currentTarget) return; document.getElementById('newClientModal').classList.remove('active'); }
+
+    function saveClient(event) {
+      event.preventDefault();
+      const name = document.getElementById('clientName').value.trim();
+      const phone = document.getElementById('clientPhone').value;
+      const notes = document.getElementById('clientNotes').value.trim();
+      if (!validatePhone(phone)) { document.getElementById('phoneError').classList.remove('hidden'); return; }
+      document.getElementById('phoneError').classList.add('hidden');
+      appData.clients.push({ id: generateId(), name, phone, notes, status: 'scheduled', createdAt: Date.now() });
+      saveData();
+      closeNewClientModal();
+      renderClientsList();
+      showToast('Cliente cadastrado com sucesso!', 'success');
+    }
+
+    function addAppointment(event) {
+      event.preventDefault();
+      if (!currentClientId) return;
+      const serviceId = document.getElementById('profileServiceSelect').value;
+      const date = document.getElementById('appointmentDate').value;
+      const time = document.getElementById('appointmentTime').value;
+      const value = parseFloat(document.getElementById('appointmentValue').value) || 0;
+      if (!serviceId) { showToast('Selecione um servico', 'error'); return; }
+      if (time && isTimeSlotBooked(date, time)) { showToast('Este horario ja esta ocupado', 'error'); return; }
+      const isPast = isDateTimeInPast(date, time);
+      const status = isPast ? 'completed' : 'scheduled';
+      appData.appointments.push({ id: generateId(), clientId: currentClientId, serviceId, date, time, value, status, createdAt: Date.now() });
+      const client = appData.clients.find(c => c.id === currentClientId);
+      if (client) {
+        client.status = status;
+        if (status === 'completed') { const followupDate = new Date(); followupDate.setDate(followupDate.getDate() + 30); client.followupDate = formatDate(followupDate); }
+      }
+      saveData();
+      document.getElementById('profileServiceSelect').value = '';
+      document.getElementById('appointmentValue').value = '';
+      document.getElementById('appointmentValueDisplay').value = '';
+      document.getElementById('appointmentTime').value = '';
+      handleProfileDateChange();
+      renderClientProfile();
+      if (isPast) showToast('Atendimento registrado como concluido (data/horario passado)', 'warning');
+      else showToast('Atendimento agendado!', 'success');
+    }
+
+    function updateFollowup() {
+      if (!currentClientId) return;
+      const date = document.getElementById('followupDate').value;
+      const client = appData.clients.find(c => c.id === currentClientId);
+      if (client) { client.followupDate = date; saveData(); showToast('Follow-up atualizado!', 'success'); }
+    }
+
+    // Quick Schedule Modal
+    function openQuickScheduleModal() {
+      document.getElementById('modalClient').innerHTML = '<option value="">Selecione o cliente</option>' + appData.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      document.getElementById('modalService').innerHTML = '<option value="">Selecione o servico</option>' + appData.services.map(s => `<option value="${s.id}">${s.name} - ${formatCurrency(s.price)}</option>`).join('');
+      document.getElementById('modalDate').value = formatDate(new Date());
+      document.getElementById('modalValue').value = '';
+      document.getElementById('modalValueDisplay').value = '';
+      updateModalTimes();
+      document.getElementById('quickScheduleModal').classList.add('active');
+    }
+
+    function closeQuickScheduleModal(event) { if (event && event.target !== event.currentTarget) return; document.getElementById('quickScheduleModal').classList.remove('active'); }
+    function updateModalServiceValue() { const service = appData.services.find(s => s.id === document.getElementById('modalService').value); if (service) { document.getElementById('modalValue').value = service.price; document.getElementById('modalValueDisplay').value = formatCurrency(service.price); } else { document.getElementById('modalValue').value = ''; document.getElementById('modalValueDisplay').value = ''; } }
+
+    function updateModalTimes() {
+      const date = document.getElementById('modalDate').value;
+      const timeSelect = document.getElementById('modalTime');
+      if (isDayFullyBooked(date)) { timeSelect.innerHTML = '<option value="">Dia completamente ocupado</option>'; timeSelect.disabled = true; return; }
+      timeSelect.disabled = false;
+      timeSelect.innerHTML = '<option value="">Selecione o horario</option>' + timeSlots.map(time => { const isDisabled = isTimeSlotBooked(date, time); return `<option value="${time}" ${isDisabled ? 'disabled' : ''}>${time}${isDisabled ? ' (Ocupado)' : ''}</option>`; }).join('');
+    }
+
+    function submitQuickSchedule(event) {
+      event.preventDefault();
+      const clientId = document.getElementById('modalClient').value;
+      const serviceId = document.getElementById('modalService').value;
+      const date = document.getElementById('modalDate').value;
+      const time = document.getElementById('modalTime').value;
+      const value = parseFloat(document.getElementById('modalValue').value) || 0;
+      if (!clientId || !serviceId || !date || !time) { showToast('Preencha todos os campos', 'error'); return; }
+      if (isTimeSlotBooked(date, time)) { showToast('Este horario ja esta ocupado', 'error'); return; }
+      const isPast = isDateTimeInPast(date, time);
+      const status = isPast ? 'completed' : 'scheduled';
+      appData.appointments.push({ id: generateId(), clientId, serviceId, date, time, value, status, createdAt: Date.now() });
+      const client = appData.clients.find(c => c.id === clientId);
+      if (client) { client.status = status; if (status === 'completed') { const followupDate = new Date(); followupDate.setDate(followupDate.getDate() + 30); client.followupDate = formatDate(followupDate); } }
+      saveData();
+      closeQuickScheduleModal();
+      renderKanban();
+      renderAgenda();
+      if (isPast) showToast('Agendamento registrado como concluido (data/horario passado)', 'warning');
+      else showToast('Agendamento criado com sucesso!', 'success');
+    }
+
+    // Edit Appointment Modal
+    function openEditAppointmentModal(apptId) {
+      const appt = appData.appointments.find(a => a.id === apptId);
+      if (!appt) return;
+      const client = appData.clients.find(c => c.id === appt.clientId);
+      document.getElementById('editApptId').value = appt.id;
+      document.getElementById('editApptClient').value = client ? client.name : 'Cliente';
+      document.getElementById('editApptService').innerHTML = '<option value="">Selecione o servico</option>' + appData.services.map(s => `<option value="${s.id}">${s.name} - ${formatCurrency(s.price)}</option>`).join('');
+      document.getElementById('editApptService').value = appt.serviceId;
+      document.getElementById('editApptDate').value = appt.date;
+      document.getElementById('editApptValue').value = appt.value;
+      document.getElementById('editApptValueDisplay').value = formatCurrency(appt.value);
+      updateEditTimes(appt.id);
+      document.getElementById('editAppointmentModal').classList.add('active');
+    }
+
+    function closeEditAppointmentModal(event) { if (event && event.target !== event.currentTarget) return; document.getElementById('editAppointmentModal').classList.remove('active'); }
+
+    function updateEditTimes(excludeApptId) {
+      const date = document.getElementById('editApptDate').value;
+      const timeSelect = document.getElementById('editApptTime');
+      const appt = appData.appointments.find(a => a.id === document.getElementById('editApptId').value);
+      const bookedSlots = appData.appointments.filter(a => a.date === date && a.status === 'scheduled' && a.id !== excludeApptId && a.time).map(a => a.time);
+      const isFull = timeSlots.every(slot => bookedSlots.includes(slot));
+      if (isFull) { timeSelect.innerHTML = '<option value="">Dia completamente ocupado</option>'; timeSelect.disabled = true; return; }
+      timeSelect.disabled = false;
+      timeSelect.innerHTML = '<option value="">Selecione o horario</option>' + timeSlots.map(time => {
+        const isDisabled = isTimeSlotBooked(date, time, excludeApptId);
+        const isSelected = appt && appt.time === time;
+        return `<option value="${time}" ${isDisabled ? 'disabled' : ''} ${isSelected ? 'selected' : ''}>${time}${isDisabled && !isSelected ? ' (Ocupado)' : ''}</option>`;
+      }).join('');
+    }
+
+    function updateEditServiceValue() {
+      const service = appData.services.find(s => s.id === document.getElementById('editApptService').value);
+      if (service) { document.getElementById('editApptValue').value = service.price; document.getElementById('editApptValueDisplay').value = formatCurrency(service.price); }
+    }
+
+    function saveEditedAppointment(event) {
+      event.preventDefault();
+      const apptId = document.getElementById('editApptId').value;
+      const serviceId = document.getElementById('editApptService').value;
+      const date = document.getElementById('editApptDate').value;
+      const time = document.getElementById('editApptTime').value;
+      const value = parseFloat(document.getElementById('editApptValue').value) || 0;
+      if (!serviceId || !date || !time) { showToast('Preencha todos os campos', 'error'); return; }
+      const appt = appData.appointments.find(a => a.id === apptId);
+      if (appt) {
+        if (isTimeSlotBooked(date, time, apptId)) { showToast('Este horario ja esta ocupado', 'error'); return; }
+        appt.serviceId = serviceId;
+        appt.date = date;
+        appt.time = time;
+        appt.value = value;
+        if (isDateTimeInPast(date, time) && appt.status === 'scheduled') {
+          appt.status = 'completed';
+          const client = appData.clients.find(c => c.id === appt.clientId);
+          if (client && client.status !== 'cancelled') { client.status = 'completed'; const followupDate = new Date(); followupDate.setDate(followupDate.getDate() + 30); client.followupDate = formatDate(followupDate); }
+          showToast('Agendamento atualizado e marcado como concluido (data/horario passado)', 'warning');
+        } else showToast('Agendamento atualizado!', 'success');
+        saveData();
+        closeEditAppointmentModal();
+        renderKanban();
+        renderAgenda();
+      }
+    }
+
+    // Modal Helpers
+    function closeModalOnOverlay(event, modalId) { if (event.target === event.currentTarget) document.getElementById(modalId).classList.remove('active'); }
+
+    // Toast
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      const icons = {
+        success: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
+        error: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>',
+        warning: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>'
+      };
+      toast.innerHTML = `${icons[type]}<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    // Mobile
+    function openMobileMenu() { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('open'); }
+    function closeMobileMenu() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('open'); }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      navigateTo('dashboard');
+      document.getElementById('menuBtn').addEventListener('click', openMobileMenu);
+      document.getElementById('sidebarOverlay').addEventListener('click', closeMobileMenu);
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeMobileMenu();
+        closeServiceModal();
+        closeQuickScheduleModal();
+        closeEditAppointmentModal();
+        closeNewClientModal();
+      }
+    });
+  </script>
+</body>
+</html>
